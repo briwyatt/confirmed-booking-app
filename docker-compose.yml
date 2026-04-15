@@ -1,0 +1,18 @@
+services:
+  web:
+    build: .
+    image: confirmed:local
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: confirmed_project.settings.prod
+      DATABASE_PATH: /data/db/db.sqlite3
+      MEDIA_ROOT: /data/media
+      PDF_ROOT: /data/pdfs
+    ports:
+      - "8000:8000"
+    volumes:
+      - confirmed_data:/data
+    restart: unless-stopped
+
+volumes:
+  confirmed_data:

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ day|date:"l, F j" }} — Confirmed{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight">{{ day|date:"l, F j, Y" }}</h1>
+    <p class="text-sm text-slate-500 mt-1">
+      {% if slots %}Select a time below.{% else %}No slots available on this day.{% endif %}
+    </p>
+  </div>
+  <a href="{% url 'bookings:calendar' %}?month={{ day|date:'Y-m' }}"
+     class="text-sm text-slate-600 hover:text-slate-900">← Back to calendar</a>
+</div>
+
+<div class="grid gap-6 md:grid-cols-5">
+  <div class="md:col-span-3 bg-white rounded-xl border border-slate-200 p-4 sm:p-6">
+    <h2 class="text-sm font-medium text-slate-500 uppercase tracking-wide mb-3">Available times</h2>
+    {% if slots %}
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {% for slot in slots %}
+          <a href="?slot={{ slot.iso }}"
+             class="rounded-lg border px-3 py-2 text-center text-sm transition
+             {% if picked_slot and picked_slot.iso == slot.iso %}
+               border-slate-900 bg-slate-900 text-white
+             {% else %}
+               border-slate-200 hover:border-slate-900
+             {% endif %}">
+            {{ slot.display_time }}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-slate-500">Try another day.</p>
+    {% endif %}
+  </div>
+
+  <div class="md:col-span-2 bg-white rounded-xl border border-slate-200 p-4 sm:p-6">
+    <h2 class="text-sm font-medium text-slate-500 uppercase tracking-wide mb-3">Your details</h2>
+    {% if picked_slot %}
+      <div class="mb-4 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-sm">
+        Booking <strong>{{ day|date:"l, M j" }}</strong> at <strong>{{ picked_slot.display_time }}</strong>
+      </div>
+      <form method="post" action="{% url 'bookings:book' %}" class="space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="slot" value="{{ picked_slot.iso }}">
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Name</label>
+          {{ form.name }}
+          {% if form.name.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+          {{ form.email }}
+          {% if form.email.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Phone</label>
+          {{ form.phone }}
+          {% if form.phone.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.phone.errors.0 }}</p>{% endif %}
+        </div>
+
+        <button type="submit"
+                class="w-full rounded-lg bg-slate-900 text-white py-2.5 text-sm font-medium hover:bg-slate-800 transition">
+          Request booking
+        </button>
+      </form>
+    {% else %}
+      <p class="text-sm text-slate-500">Pick a time on the left to continue.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

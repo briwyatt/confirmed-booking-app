@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Booking received — Confirmed{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 text-center">
+  <div class="mx-auto w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center mb-4">
+    <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+  </div>
+  <h1 class="text-2xl font-semibold tracking-tight">We got your request</h1>
+  <p class="text-slate-600 mt-2 text-sm">
+    We'll email you a confirmation shortly.
+  </p>
+
+  {% if booking %}
+    <dl class="mt-6 grid grid-cols-2 gap-y-2 text-left text-sm max-w-sm mx-auto">
+      <dt class="text-slate-500">Name</dt><dd>{{ booking.name }}</dd>
+      <dt class="text-slate-500">When</dt><dd>{{ booking.start_at|date:"l, M j" }} at {{ booking.start_at|time:"g:i A" }}</dd>
+      <dt class="text-slate-500">Email</dt><dd>{{ booking.email }}</dd>
+      <dt class="text-slate-500">Status</dt><dd class="capitalize">{{ booking.status }}</dd>
+    </dl>
+  {% endif %}
+
+  <a href="{% url 'bookings:calendar' %}" class="inline-block mt-8 text-sm text-slate-600 hover:text-slate-900">
+    Book another →
+  </a>
+</div>
+{% endblock %}

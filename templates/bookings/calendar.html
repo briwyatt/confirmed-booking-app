@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Book an appointment — Confirmed{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">Pick a date</h1>
+  <p class="text-sm text-slate-500 mt-1">
+    Available Mon–Fri, 9:00 AM–5:00 PM Central. Book up to 40 days out.
+  </p>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6">
+  <div class="flex items-center justify-between mb-4">
+    {% if prev_allowed %}
+      <a href="?month={{ prev_month }}" class="text-sm text-slate-600 hover:text-slate-900">← Prev</a>
+    {% else %}
+      <span class="text-sm text-slate-300">← Prev</span>
+    {% endif %}
+
+    <h2 class="text-lg font-medium">{{ anchor|date:"F Y" }}</h2>
+
+    {% if next_allowed %}
+      <a href="?month={{ next_month }}" class="text-sm text-slate-600 hover:text-slate-900">Next →</a>
+    {% else %}
+      <span class="text-sm text-slate-300">Next →</span>
+    {% endif %}
+  </div>
+
+  <div class="grid grid-cols-7 gap-1 text-xs text-slate-500 mb-2">
+    {% for wd in weekday_headers %}
+      <div class="text-center font-medium py-1">{{ wd }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-cols-7 gap-1">
+    {% for week in weeks %}
+      {% for cell in week %}
+        {% if cell.clickable %}
+          <a href="{% url 'bookings:day' day=cell.date|date:'Y-m-d' %}"
+             class="aspect-square rounded-lg border border-slate-200 hover:border-slate-900 hover:bg-slate-900 hover:text-white flex flex-col items-center justify-center transition
+             {% if cell.is_today %}ring-2 ring-slate-900{% endif %}">
+            <span class="text-sm font-medium">{{ cell.date.day }}</span>
+            <span class="text-[10px] text-emerald-600 hover:text-emerald-200">open</span>
+          </a>
+        {% else %}
+          <div class="aspect-square rounded-lg border border-dashed border-slate-100 flex items-center justify-center text-slate-300
+            {% if not cell.in_month %}opacity-40{% endif %}">
+            <span class="text-sm">{{ cell.date.day }}</span>
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
